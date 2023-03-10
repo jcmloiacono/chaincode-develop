@@ -1,6 +1,6 @@
 # ETIXPAY
 
-**Date**: 08-03-2023\
+**Date**: 10-03-2023\
 This doc resumes all the features implemented so far in the ETIXPAY chaincode.
 
 
@@ -81,9 +81,8 @@ https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restpr
 
 
 ## Token Creation
-To create properly a new token, it's required to define all its attributes and to bind the bonus wallet and the project wallet to it. Three calls are needed to complete the token inizialization.
+To create properly a new token, it's required to define all its attributes and to bind the bonus wallet and the project wallet to it. 
 
-**First Call**
 
 **Endpoint**\
 https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restproxy/api/v2/channels/default/transactions
@@ -103,49 +102,6 @@ https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restpr
 }
 ```
 
-
-**Second Call**
-
-**Endpoint**\
-https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restproxy/api/v2/channels/default/transactions
-
-**POST request body**
-
-```json
-{
-    "chaincode": "tix",
-    "args": [
-        "associateTokenToUser",
-        "org_id_project",
-        "user_id_project",
-        "token_id"
-    ],
-    "timeout": 18000,
-    "sync": true
-}
-```
-
-
-**Third Call**
-
-**Endpoint**\
-https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restproxy/api/v2/channels/default/transactions
-
-**POST request body**
-
-```json
-{
-    "chaincode": "tix",
-    "args": [
-        "associateTokenToUser",
-        "org_id_bonus",
-        "user_id_bonus",
-        "token_id"
-    ],
-    "timeout": 18000,
-    "sync": true
-}
-```
 
 
 ## Token Emission
@@ -176,11 +132,8 @@ https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restpr
 
 ## New User Creation
 
-For new user creation, it's necessary to call two endpoints, one after the other. The first one creates the account for the user, and takes an *org_id* and an *user_id*. The *org_id* can be used to distinguish categories of users, but if there is no such necessity, one can use a default value for this field (i.e. *0*).
-After this call succeds, the second one will allow the just created account to receive *token_id* tokens.
+For new user creation, it's necessary to provide two informations: *org_id* and an *user_id*. The *org_id* can be used to distinguish categories of users, but if there is no such necessity, one can use a default value for this field (i.e. *0*).
 
-
-**First Call**
 
 **Endpoint**\
 https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restproxy/api/v2/channels/default/transactions
@@ -195,27 +148,6 @@ https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restpr
         "createAccount",
         "org_id",
         "user_id"
-    ],
-    "timeout": 18000,
-    "sync": true
-}
-```
-
-**Second Call**
-
-**Endpoint**\
-https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restproxy/api/v2/channels/default/transactions
-
-**POST request body**
-
-```json
-{
-    "chaincode": "tix",
-    "args": [
-        "associateTokenToUser",
-        "org_id",
-        "user_id",
-        "token_id"
     ],
     "timeout": 18000,
     "sync": true
@@ -308,7 +240,30 @@ https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restpr
 ```
 
 
-## Retrieve User Balance
+## Retrieve Users by Token
+To retrieve the list of users who have some amount of the specified token or have had it at a certain time and now have a balance equal to *0*.
+
+**Endpoint**\
+https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restproxy/api/v2/channels/default/chaincode-queries
+
+
+**POST request body**
+
+```json
+{
+    "chaincode": "tix",
+    "args": [
+        "getAllAccountsByToken",
+        "token_id"
+    ],
+    "timeout": 18000,
+    "sync": true
+}
+```
+
+
+
+## Retrieve Specific Token User Balance
 To retrieve the token balance of a specific user, it's necessary to provide the user references (*org_id* and *user_id*) and the *token_id*.
 
 **Endpoint**\
@@ -325,6 +280,30 @@ https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restpr
         "token_id",
         "org_id",
         "user_id",
+    ],
+    "timeout": 18000,
+    "sync": true
+}
+```
+
+
+
+## Retrieve All Tokens User Balance
+To retrieve the balance of all tokens of an user, it's necessary to provide the user references (*org_id* and *user_id*).
+
+**Endpoint**\
+https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restproxy/api/v2/channels/default/chaincode-queries
+
+
+**POST request body**
+
+```json
+{
+    "chaincode": "tix",
+    "args": [
+        "getAccountsByUser",
+        "org_id",
+        "user_id"
     ],
     "timeout": 18000,
     "sync": true
