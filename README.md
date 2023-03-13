@@ -37,6 +37,8 @@ Information about the bonus wallet, i.e. the one used to share tix tokens as own
 
 # Rest API
 
+The following APIs can be called given an authentication. In postman it's mandatory to use basic auth, providing email and password used for Oracle Blochain Platform registration.
+
 We provide a REST api interface for control the lifecycle of tokens. All the following requests give back the same structure, more details about that are given both in case of success and error.
 
 
