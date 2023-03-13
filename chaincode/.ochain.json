@@ -1,0 +1,12 @@
+{
+  "name": "etixpay_v2",
+  "description": "Chaincode package for etixpay_v2",
+  "chaincodeName": "etixpay_v2",
+  "chaincodeType": "node",
+  "configFileLocation": "c:\\Users\\massetti\\Desktop\\OracleBlockchain\\Tokens\\ETIXPAY-v2-spec.yml",
+  "appBuilderVersion": "22.4.3",
+  "nodeVersion": "v12.22.1",
+  "tokenUser": "admin",
+  "tokenAssetsInfo": ["ft_ttf+_c1"],
+  "enableMvccOptimization": false
+}
