@@ -105,3 +105,15 @@ export class ProjectToken extends OchainModel<ProjectToken> {
   
 }
 
+
+
+
+
+export class singleTransaction{
+  public token_id: string;
+  public from_org_id: string;
+  public from_user_id: string;
+  public to_org_id: string;
+  public to_user_id: string;
+  public quantity: number;
+}

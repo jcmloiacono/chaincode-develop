@@ -7,13 +7,14 @@
   import * as crypto from "crypto";
   import { Validator } from "../../lib/decorators";
   import { OchainController } from "../../lib/ochain-controller";
-  import { ProjectToken } from "../model/etixpay_v2.model";
+  import { ProjectToken, singleTransaction } from "../model/etixpay_v2.model";
   import { Context } from "../../lib/ochain-transaction-context";
   import { OchainModel } from "../../lib/ochain-model";
   import { Filters, SubTransactionFilters } from "../../lib/token-account";
   import { TokenAdminAsset } from "../../lib/token-admin";
-  import { AccountStatus } from "../../lib/token-model";
+  import { AccountStatus, FungibleAccount, FungibleAccountRegistry } from "../../lib/token-model";
   import { TOKEN_ASSET_TYPE } from "../../lib/constants";
+import { copyFileSync } from "fs";
 
   export class Etixpay_v2Controller extends OchainController {
     private Ctx: Context;
@@ -372,6 +373,86 @@
     //Transferable Behavior
     //-----------------------------------------------------------------------------
 
+    @Validator(yup.array().of(yup.object()))
+    public async multipleAtomicTransfers(atomic_transactions: singleTransaction[]){
+      const accounts = {}
+      const res = []
+      for(const s in atomic_transactions){
+
+        const t = atomic_transactions[s]
+
+        const token_id = t["token_id"];
+
+
+        const from_user_id = t["from_user_id"]
+        const from_org_id = t["from_org_id"]
+
+        const to_user_id = t["to_user_id"]
+        const to_org_id = t["to_org_id"]
+
+        const token_asset = await this.getTokenById(t["token_id"]);
+
+
+        let fromAccount;
+
+        try{
+          fromAccount =  await this.getAccount(token_id, from_org_id, from_user_id);
+        }catch(e){
+          fromAccount = await this.Ctx.Account.initializeFgAccount(from_org_id,  from_user_id, token_id, token_asset["token_name"], 0)
+        }
+
+        if(!(fromAccount["account_id"] in accounts)){
+          accounts[fromAccount["account_id"]] = fromAccount
+        }
+        t["from_account_id"] = fromAccount["account_id"]
+
+        let toAccount;
+        try{
+          toAccount =  await this.getAccount(token_id, to_org_id, to_user_id);
+        }catch(e){
+          toAccount = await this.Ctx.Account.initializeFgAccount(to_org_id,  to_user_id, token_id, token_asset["token_name"], 0)
+      
+        }  
+        if(!(toAccount["account_id"] in accounts)){
+          accounts[toAccount["account_id"]] = toAccount
+        }
+
+        t["to_account_id"] = toAccount["account_id"]
+      }
+
+
+      for(const s in atomic_transactions){
+
+        const t = atomic_transactions[s]
+
+        const token_asset = await this.getTokenById(t["token_id"]);
+
+        const from_account_id = t["from_account_id"]
+        const to_account_id = t["to_account_id"]
+
+        const res_t = await this.Ctx.Token.createSingleTransaction(accounts[from_account_id], accounts[to_account_id], t["quantity"], token_asset, +s);
+        res.push(res_t)
+
+        accounts[from_account_id]["balance"] -= t["quantity"];
+        accounts[to_account_id]["balance"] += t["quantity"];
+        
+      }
+
+      for(const a in accounts){
+        const acc = accounts[a]
+         try{
+          await this.getAccount(acc["token_id"], acc["org_id"], acc["user_id"]);
+          await this.Ctx.Account.update(acc);
+         }catch(e){
+          await this.Ctx.Account.initializeFgAccount(acc["org_id"], acc["user_id"], acc["token_id"], acc["token_name"], acc["balance"])
+         }
+         
+      }
+
+      return {"success": true, "transactions": res};
+    }
+
+
     
     @Validator(yup.string(), yup.string(), yup.string(), yup.string(), yup.string(), yup.number())
     public async transferTokens(token_id: string, from_org_id: string, from_user_id: string, to_org_id: string, to_user_id: string, quantity: number){
@@ -587,6 +668,8 @@
       await this.Ctx.Auth.checkAuthorization("TOKEN_CONVERSION.getExchangePoolUser", "TOKEN");
       return await this.Ctx.TokenConvertor.getExchangePoolUser();
     }
+
+    
     
     //-----------------------------------------------------------------------------
       

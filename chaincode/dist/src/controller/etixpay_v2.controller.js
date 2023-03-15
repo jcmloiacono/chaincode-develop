@@ -138,7 +138,6 @@ class Etixpay_v2Controller extends ochain_controller_1.OchainController {
         return tslib_1.__awaiter(this, void 0, void 0, function* () {
             yield this.Ctx.Auth.checkAuthorization("ACCOUNT.getAccountsByUser", "TOKEN", org_id, user_id);
             const accounts = yield this.Ctx.Account.getAccountsByUser(org_id, user_id);
-            console.log(accounts);
             var account_id = "";
             accounts.forEach((element) => {
                 if (element["token_id"] == "") {
@@ -304,6 +303,64 @@ class Etixpay_v2Controller extends ochain_controller_1.OchainController {
             };
         });
     }
+    multipleAtomicTransfers(atomic_transactions) {
+        return tslib_1.__awaiter(this, void 0, void 0, function* () {
+            const accounts = {};
+            const res = [];
+            for (const s in atomic_transactions) {
+                const t = atomic_transactions[s];
+                const token_id = t["token_id"];
+                const from_user_id = t["from_user_id"];
+                const from_org_id = t["from_org_id"];
+                const to_user_id = t["to_user_id"];
+                const to_org_id = t["to_org_id"];
+                const token_asset = yield this.getTokenById(t["token_id"]);
+                let fromAccount;
+                try {
+                    fromAccount = yield this.getAccount(token_id, from_org_id, from_user_id);
+                }
+                catch (e) {
+                    fromAccount = yield this.Ctx.Account.initializeFgAccount(from_org_id, from_user_id, token_id, token_asset["token_name"], 0);
+                }
+                if (!(fromAccount["account_id"] in accounts)) {
+                    accounts[fromAccount["account_id"]] = fromAccount;
+                }
+                t["from_account_id"] = fromAccount["account_id"];
+                let toAccount;
+                try {
+                    toAccount = yield this.getAccount(token_id, to_org_id, to_user_id);
+                }
+                catch (e) {
+                    toAccount = yield this.Ctx.Account.initializeFgAccount(to_org_id, to_user_id, token_id, token_asset["token_name"], 0);
+                }
+                if (!(toAccount["account_id"] in accounts)) {
+                    accounts[toAccount["account_id"]] = toAccount;
+                }
+                t["to_account_id"] = toAccount["account_id"];
+            }
+            for (const s in atomic_transactions) {
+                const t = atomic_transactions[s];
+                const token_asset = yield this.getTokenById(t["token_id"]);
+                const from_account_id = t["from_account_id"];
+                const to_account_id = t["to_account_id"];
+                const res_t = yield this.Ctx.Token.createSingleTransaction(accounts[from_account_id], accounts[to_account_id], t["quantity"], token_asset, +s);
+                res.push(res_t);
+                accounts[from_account_id]["balance"] -= t["quantity"];
+                accounts[to_account_id]["balance"] += t["quantity"];
+            }
+            for (const a in accounts) {
+                const acc = accounts[a];
+                try {
+                    yield this.getAccount(acc["token_id"], acc["org_id"], acc["user_id"]);
+                    yield this.Ctx.Account.update(acc);
+                }
+                catch (e) {
+                    yield this.Ctx.Account.initializeFgAccount(acc["org_id"], acc["user_id"], acc["token_id"], acc["token_name"], acc["balance"]);
+                }
+            }
+            return { "success": true, "transactions": res };
+        });
+    }
     transferTokens(token_id, from_org_id, from_user_id, to_org_id, to_user_id, quantity) {
         return tslib_1.__awaiter(this, void 0, void 0, function* () {
             const tokenAsset = yield this.getTokenById(token_id);
@@ -320,7 +377,6 @@ class Etixpay_v2Controller extends ochain_controller_1.OchainController {
             let toAccount;
             try {
                 toAccount = yield this.getAccount(token_id, to_org_id, to_user_id);
-                console.log(toAccount);
                 return yield this.Ctx.Token.transfer(fromAccount["account_id"], toAccount["account_id"], quantity, tokenAsset);
             }
             catch (e) {
@@ -346,7 +402,6 @@ class Etixpay_v2Controller extends ochain_controller_1.OchainController {
             const fromAccount = yield this.getAccount(token_id, from_org_id, from_user_id);
             let toAccount;
             try {
-                console.log("GET_ACCOUNT");
                 toAccount = yield this.getAccount(token_id, to_org_id, to_user_id);
                 return yield this.Ctx.Token.transfer(fromAccount["account_id"], toAccount["account_id"], quantity, tokenAsset);
             }
@@ -690,6 +745,12 @@ tslib_1.__decorate([
     tslib_1.__metadata("design:paramtypes", [String]),
     tslib_1.__metadata("design:returntype", Promise)
 ], Etixpay_v2Controller.prototype, "getNetTokens", null);
+tslib_1.__decorate([
+    (0, decorators_1.Validator)(yup.array().of(yup.object())),
+    tslib_1.__metadata("design:type", Function),
+    tslib_1.__metadata("design:paramtypes", [Array]),
+    tslib_1.__metadata("design:returntype", Promise)
+], Etixpay_v2Controller.prototype, "multipleAtomicTransfers", null);
 tslib_1.__decorate([
     (0, decorators_1.Validator)(yup.string(), yup.string(), yup.string(), yup.string(), yup.string(), yup.number()),
     tslib_1.__metadata("design:type", Function),

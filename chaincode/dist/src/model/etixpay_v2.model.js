@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.ProjectToken = void 0;
+exports.singleTransaction = exports.ProjectToken = void 0;
 const tslib_1 = require("tslib");
 const yup = require("yup");
 const decorators_1 = require("../../lib/decorators");
@@ -128,4 +128,7 @@ ProjectToken = tslib_1.__decorate([
     (0, decorators_1.Id)("token_id")
 ], ProjectToken);
 exports.ProjectToken = ProjectToken;
+class singleTransaction {
+}
+exports.singleTransaction = singleTransaction;
 //# sourceMappingURL=etixpay_v2.model.js.map
