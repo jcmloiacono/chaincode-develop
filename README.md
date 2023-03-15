@@ -2,7 +2,7 @@
 
 In the chaincode folder there is the source code of the smart contract already deployed in the dev blockchain accessibile using the endpoints listed later in this documentation. 
 
-**Date**: 13-03-2023\
+
 This doc resumes all the features implemented so far in the ETIXPAY chaincode.
 
 
