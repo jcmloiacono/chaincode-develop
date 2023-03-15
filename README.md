@@ -244,6 +244,31 @@ https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restpr
 ```
 
 
+## Multiple Atomic Transfers
+To make different transfers in an atomic way, i.e. even if just one fails none of them is committed to the chain. 
+It requires a list of transaction, each one in a form of a sextuple: ("from_org_id", "from_user_id", "to_org_id", "to_user_id", "token_id", quantity)
+ 
+**Endpoint**\
+https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restproxy/api/v2/channels/default/transactions
+
+**POST request body**
+
+```json
+{
+    "chaincode": "tix",
+    "args": [
+        "multipleAtomicTransfers",
+        "[{\"token_id\":\"token_id_1\",\"from_org_id\":\"from_org_id_1\",\"from_user_id\":\"from_user_id_1\",\"to_org_id\":\"to_org_id_1\",\"to_user_id\":\"to_user_id_1\",\"quantity\": quantity_1}, {\"token_id\":\"token_id_2\",\"from_org_id\":\"from_org_id_2\", \"from_user_id\":\"from_user_id_2\",\"to_org_id\":\"to_org_id_2\",\"to_user_id\":\"to_user_id_2\",\"quantity\":quantity_2}]"
+    ],
+    "timeout": 18000,
+    "sync": true
+}
+
+
+```
+
+
+
 ## Retrieve Users by Token
 To retrieve the list of users who have some amount of the specified token or have had it at a certain time and now have a balance equal to *0*.
 
