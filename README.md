@@ -1,6 +1,7 @@
 # ETIXPAY
 
 
+
 This doc resumes all the features implemented so far in the ETIXPAY chaincode.
 
 
@@ -34,6 +35,8 @@ Information about the bonus wallet, i.e. the one used to share tix tokens as own
 
 
 # Rest API
+
+The following APIs can be called given an authentication. In postman it's mandatory to use basic auth, providing email and password used for Oracle Blochain Platform registration.
 
 We provide a REST api interface for control the lifecycle of tokens. All the following requests give back the same structure, more details about that are given both in case of success and error.
 
@@ -238,6 +241,31 @@ https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restpr
     "sync": true
 }
 ```
+
+## Multiple Atomic Transfers
+To make different transfers in an atomic way, i.e. even if just one fails none of them is committed to the chain. 
+It requires a list of transaction, each one in a form of a sextuple: ("from_org_id", "from_user_id", "to_org_id", "to_user_id", "token_id", quantity)
+ 
+**Endpoint**\
+https://protocol73bc-2-ticketcoin-fra.blockchain.ocp.oraclecloud.com:7443/restproxy/api/v2/channels/default/transactions
+
+**POST request body**
+
+```json
+{
+    "chaincode": "tix",
+    "args": [
+        "multipleAtomicTransfers",
+        "[{\"token_id\":\"token_id_1\",\"from_org_id\":\"from_org_id_1\",\"from_user_id\":\"from_user_id_1\",\"to_org_id\":\"to_org_id_1\",\"to_user_id\":\"to_user_id_1\",\"quantity\": quantity_1}, {\"token_id\":\"token_id_2\",\"from_org_id\":\"from_org_id_2\", \"from_user_id\":\"from_user_id_2\",\"to_org_id\":\"to_org_id_2\",\"to_user_id\":\"to_user_id_2\",\"quantity\":quantity_2}]"
+    ],
+    "timeout": 18000,
+    "sync": true
+}
+
+
+```
+
+
 
 ## Multiple Atomic Transfers
 To make different transfers in an atomic way, i.e. even if just one fails none of them is committed to the chain. 
